@@ -63,6 +63,13 @@
         <svg viewBox="0 0 24 24" aria-label="Add icon"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></li>
       <li>Tap <b>Add</b>. Dart Scout appears on your home screen.</li>
     </ol>
+    <!-- Firefox on Android: no install button for web pages, but its menu can add the app -->
+    <ol class="steps" id="firefox" hidden>
+      <li>Tap <b>⋮</b> (three dots) in Firefox's toolbar, at the top or bottom of the screen depending on your setup.</li>
+      <li>Tap <b>Add app to Home screen</b>. On some versions it says <b>Install</b> or <b>Add to Home screen</b>.</li>
+      <li>Tap <b>Add</b>. Dart Scout appears on your home screen.</li>
+    </ol>
+
     <p class="note" id="ios-inapp" hidden>Opened this from a text or email? Tap the link again and choose to open it in <b>Safari</b>, then follow these steps.</p>
 
     <p class="note" id="done" hidden>Installed. Open <b>Dart Scout</b> from your home screen.</p>
@@ -83,6 +90,7 @@
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/.test(ua);
+  const isFirefox = /Firefox\/|FxiOS/.test(ua);
   const inAppBrowser = /FBAN|FBAV|Instagram|Line\/|GSA\/|; wv\)/.test(ua);
 
   function startApp() {
@@ -101,6 +109,7 @@
   } else {
     $('welcome').hidden = false;
     if (isIOS) { $('ios').hidden = false; if (inAppBrowser) $('ios-inapp').hidden = false; }
+    else if (isAndroid && isFirefox) { $('firefox').hidden = false; }
     else if (isAndroid) { $('android').hidden = false; setTimeout(() => { if ($('install-btn').disabled) $('android-help').hidden = false; }, 4000); }
     else { $('android').hidden = false; $('desktop').hidden = false; }
   }
