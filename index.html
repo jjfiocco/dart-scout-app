@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mers #2 Dart Scout</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#111713">
+<!-- iPhone: open full screen from the home screen, with this name under the icon -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dart Scout">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html, body { margin: 0; height: 100%; background: #111713; color: #e9efe9; font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #111713; }
+  .fallback { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .fallback.show { opacity: 1; pointer-events: auto; }
+  .fallback a { color: #3fb67c; }
+</style>
+</head>
+<body>
+<!-- The app itself runs on Google Apps Script; this page gives it a home-screen icon and full-screen launch. -->
+<iframe id="app" title="Mers #2 Dart Scout" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+<p class="fallback" id="fallback">Not loading? <a id="direct" href="#" target="_blank" rel="noopener">Open the app directly</a></p>
+<script>
+  // The web app link from Apps Script (Deploy > Manage deployments). Ends in /exec.
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbz9pOF1wpHmfvtBP96p1NfPEksPcYX78_GJdrsTkfZax1n0oxTOxYUQVPFdtXZgjpKpmQ/exec';
+  document.getElementById('app').src = APP_URL;
+  document.getElementById('direct').href = APP_URL;
+  // If the app hasn't shown up after a while, offer to open it outside the launcher.
+  setTimeout(() => document.getElementById('fallback').classList.add('show'), 12000);
+  document.getElementById('app').addEventListener('load', () => document.getElementById('fallback').classList.remove('show'));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

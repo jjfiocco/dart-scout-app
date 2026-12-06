@@ -1,0 +1,16 @@
+{
+  "name": "Mers #2 Dart Scout",
+  "short_name": "Dart Scout",
+  "description": "Lineups, opponent scouting and live match tracking for Mers #2.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111713",
+  "theme_color": "#111713",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
