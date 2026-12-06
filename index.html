@@ -14,25 +14,113 @@
 <meta name="apple-mobile-web-app-title" content="Dart Scout">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  html, body { margin: 0; height: 100%; background: #111713; color: #e9efe9; font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #111713; }
+  :root { --bg: #111713; --ink: #e9efe9; --muted: #9aa89e; --line: #2e3a32; --green: #3fb67c; --red: #ee5d62; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  [hidden] { display: none !important; }
   .fallback { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .fallback.show { opacity: 1; pointer-events: auto; }
-  .fallback a { color: #3fb67c; }
+  a { color: var(--green); }
+
+  .welcome { min-height: 100%; box-sizing: border-box; display: grid; place-items: center;
+    padding: max(24px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+  .card { width: 100%; max-width: 380px; display: grid; gap: 18px; text-align: center; }
+  .card img.logo { width: 120px; height: 120px; margin: 0 auto; border-radius: 26px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .01em; }
+  h1 .no { color: var(--red); }
+  .sub { margin: -8px 0 0; color: var(--muted); }
+  .install { width: 100%; appearance: none; border: 0; border-radius: 14px; background: var(--green); color: #fff; font: 700 18px system-ui, sans-serif; padding: 16px; cursor: pointer; }
+  .install:disabled { opacity: .5; }
+  .install:focus-visible, .skip:focus-visible { outline: 2px solid #e0b45c; outline-offset: 3px; }
+  .steps { text-align: left; margin: 0; padding: 14px 16px 14px 40px; background: #19211c; border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 10px; }
+  .steps li { padding-left: 4px; }
+  .steps svg { width: 20px; height: 20px; vertical-align: -4px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .note { color: var(--muted); font-size: 14px; margin: 0; }
+  .skip { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 6px; }
 </style>
 </head>
 <body>
 <!-- The app itself runs on Google Apps Script; this page gives it a home-screen icon and full-screen launch. -->
-<iframe id="app" title="Mers #2 Dart Scout" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+
+<main class="welcome" id="welcome" hidden>
+  <div class="card">
+    <img class="logo" src="apple-touch-icon.png" alt="">
+    <h1>Mers <span class="no">#2</span> Dart Scout</h1>
+    <p class="sub">Lineups, scouting and live match night, right from your home screen.</p>
+
+    <!-- Android / Chrome: one-tap install -->
+    <div id="android" hidden>
+      <button class="install" id="install-btn" disabled>Install Dart Scout</button>
+      <p class="note" id="android-help" hidden style="margin-top:12px">If the button doesn't respond, tap <b>⋮</b> at the top right of Chrome, then <b>Install app</b> or <b>Add to Home screen</b>. Opened this from a text? Open it in Chrome first.</p>
+    </div>
+
+    <!-- iPhone: Apple only allows installing from the Share menu -->
+    <ol class="steps" id="ios" hidden>
+      <li>Tap the <b>Share</b> button
+        <svg viewBox="0 0 24 24" aria-label="Share icon"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+        at the bottom of Safari (top right in Chrome).</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>
+        <svg viewBox="0 0 24 24" aria-label="Add icon"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></li>
+      <li>Tap <b>Add</b>. Dart Scout appears on your home screen.</li>
+    </ol>
+    <p class="note" id="ios-inapp" hidden>Opened this from a text or email? Tap the link again and choose to open it in <b>Safari</b>, then follow these steps.</p>
+
+    <p class="note" id="done" hidden>Installed. Open <b>Dart Scout</b> from your home screen.</p>
+    <p class="note" id="desktop" hidden>Open this link on your phone to put Dart Scout on your home screen.</p>
+    <button class="skip" id="skip">Open without installing</button>
+  </div>
+</main>
+
 <p class="fallback" id="fallback">Not loading? <a id="direct" href="#" target="_blank" rel="noopener">Open the app directly</a></p>
+
 <script>
   // The web app link from Apps Script (Deploy > Manage deployments). Ends in /exec.
   const APP_URL = 'https://script.google.com/macros/s/AKfycbz9pOF1wpHmfvtBP96p1NfPEksPcYX78_GJdrsTkfZax1n0oxTOxYUQVPFdtXZgjpKpmQ/exec';
-  document.getElementById('app').src = APP_URL;
-  document.getElementById('direct').href = APP_URL;
-  // If the app hasn't shown up after a while, offer to open it outside the launcher.
-  setTimeout(() => document.getElementById('fallback').classList.add('show'), 12000);
-  document.getElementById('app').addEventListener('load', () => document.getElementById('fallback').classList.remove('show'));
+  const $ = id => document.getElementById(id);
+  $('direct').href = APP_URL;
+
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const inAppBrowser = /FBAN|FBAV|Instagram|Line\/|GSA\/|; wv\)/.test(ua);
+
+  function startApp() {
+    $('welcome').hidden = true;
+    const f = document.createElement('iframe');
+    f.id = 'app'; f.title = 'Mers #2 Dart Scout'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
+    f.src = APP_URL;
+    f.addEventListener('load', () => $('fallback').classList.remove('show'));
+    document.body.prepend(f);
+    // If the app hasn't shown up after a while, offer to open it outside the launcher.
+    setTimeout(() => $('fallback').classList.add('show'), 12000);
+  }
+
+  if (standalone || new URLSearchParams(location.search).has('app')) {
+    startApp(); // opened from the home-screen icon: go straight in
+  } else {
+    $('welcome').hidden = false;
+    if (isIOS) { $('ios').hidden = false; if (inAppBrowser) $('ios-inapp').hidden = false; }
+    else if (isAndroid) { $('android').hidden = false; setTimeout(() => { if ($('install-btn').disabled) $('android-help').hidden = false; }, 4000); }
+    else { $('android').hidden = false; $('desktop').hidden = false; }
+  }
+
+  // Chrome hands us its install prompt; the button shows it with one tap.
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e;
+    $('install-btn').disabled = false; $('android-help').hidden = true;
+  });
+  $('install-btn').addEventListener('click', async () => {
+    if (!deferred) { $('android-help').hidden = false; return; }
+    deferred.prompt();
+    const choice = await deferred.userChoice.catch(() => null);
+    deferred = null; $('install-btn').disabled = true;
+    if (!choice || choice.outcome !== 'accepted') { $('install-btn').disabled = true; $('android-help').hidden = false; }
+  });
+  addEventListener('appinstalled', () => { $('android').hidden = true; $('done').hidden = false; });
+  $('skip').addEventListener('click', startApp);
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
