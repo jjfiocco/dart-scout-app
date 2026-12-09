@@ -98,10 +98,11 @@
     const f = document.createElement('iframe');
     f.id = 'app'; f.title = 'Mers #2 Dart Scout'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
     f.src = APP_URL;
-    f.addEventListener('load', () => $('fallback').classList.remove('show'));
+    let loaded = false;
+    f.addEventListener('load', () => { loaded = true; $('fallback').classList.remove('show'); });
     document.body.prepend(f);
-    // If the app hasn't shown up after a while, offer to open it outside the launcher.
-    setTimeout(() => $('fallback').classList.add('show'), 12000);
+    // Only if the app still hasn't shown up after a while, offer to open it outside the launcher.
+    setTimeout(() => { if (!loaded) $('fallback').classList.add('show'); }, 12000);
   }
 
   if (standalone || new URLSearchParams(location.search).has('app')) {
